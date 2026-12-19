@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<base href="../">
+<title>Kourso | کورسو</title>
+<link rel="icon" href="data:,">
+<body style="margin:0;background:#100e1e;color:#fff4da;font:16px/1.6 system-ui,sans-serif">
+<aside id="status" style="text-align:center;padding:2em">
+  <strong>Kourso</strong>
+  <p>Loading…</p>
+  <a style="color:#ffbf65" href="./">Back to gallery</a>
+</aside>
+<script type="module">
+const status = document.querySelector('#status');
+function error(reason) {
+  status.hidden = false;
+  status.querySelector('p').textContent = String(reason);
+}
+try {
+  const files = await (await fetch('release.json', {cache:'no-store'})).json();
+  const asset = path => new URL(path + (files[path] ? '?v=' + files[path] : ''), document.baseURI);
+  const {start} = await import(asset('game.js'));
+  await start(asset, status, error, !!files['pkg/kourso.bin']);
+} catch (e) { error(e); }
+</script>
+</body>
+</html>
