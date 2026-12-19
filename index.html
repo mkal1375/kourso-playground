@@ -8,6 +8,14 @@
   body {margin:0; background:#0c121f; color:#fff4da; font:16px/1.6 system-ui,sans-serif}
   main {position:fixed;inset:0;display:grid;place-items:center}
   #stage {width:min(100vw, 177.777778dvh);aspect-ratio:16/9}
+  main.arena {
+    inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    grid-template:100% / 100%;
+    overflow:hidden;
+    touch-action:none;
+    user-select:none;
+  }
+  .arena #stage {width:min(100%, 56.25dvh);height:100%;aspect-ratio:auto;overflow:hidden}
   canvas {display:block;touch-action:none;outline:none}
   #status {position:absolute;text-align:center;padding:1em;max-width:36em;background:#0c121f}
   strong {color:#ffc970;display:block;font-size:1.35rem}
@@ -22,9 +30,9 @@ document.querySelector("#game").addEventListener("contextmenu",event=>event.prev
 const status = document.querySelector('#status');
 const message = status.querySelector('span');
 const canvas = document.querySelector('#game');
-function error(message) {
+function error(reason) {
   status.hidden=false;
-  message.textContent=message;
+  message.textContent=reason;
 }
 window.playground_options=()=>{
   const params=new URLSearchParams(location.search);
@@ -32,6 +40,12 @@ window.playground_options=()=>{
   const keys=['lab','play','width','seed','pack','preset','height','scale','restored','warrior','paused','hud','bench','baseline','capture','clip','fx','animate','follow','native','reduced'];
   return [...params].filter(([key])=>keys.includes(key)).map(([key,v])=>v ? key+'='+v : key).join('&');
 };
+const options = window.playground_options();
+if (!options || options.startsWith('style=') || options === 'play') {
+  document.querySelector('main').classList.add('arena');
+  window.arena_canvas_width=()=>canvas.getBoundingClientRect().width;
+  canvas.setAttribute('aria-label','Kourso. Drag or use WASD to move, tap or press Space to dash. Tap the timer or press P for settings.');
+}
 window.playground_device=()=>JSON.stringify({
   userAgent:navigator.userAgent,screen:[screen.width,screen.height],devicePixelRatio
 });

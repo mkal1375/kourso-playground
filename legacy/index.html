@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-compressed>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kourso | کورسو</title>
+<link rel="icon" href="data:,">
+<style>
+  body {margin:0; background:#0c121f; color:#fff4da; font:16px/1.6 system-ui,sans-serif}
+  main {position:fixed;inset:0;display:grid;place-items:center}
+  #stage {width:min(100vw, 177.777778dvh);aspect-ratio:16/9}
+  canvas {display:block;touch-action:none;outline:none}
+  #status {position:absolute;text-align:center;padding:1em;max-width:36em;background:#0c121f}
+  strong {color:#ffc970;display:block;font-size:1.35rem}
+</style>
+<main>
+  <div id="stage"><canvas id="game" tabindex="0" aria-label="Kourso. Move with WASD, dash with space, change style with 1 to 4."></canvas></div>
+  <aside id="status"><strong>Kourso <bdi dir="rtl" lang="fa">کورسو</bdi></strong><span>Checking WebGPU support…</span></aside>
+</main>
+<script type="module">
+import "./audio.js";
+document.querySelector("#game").addEventListener("contextmenu",event=>event.preventDefault());
+const status = document.querySelector('#status');
+const message = status.querySelector('span');
+const canvas = document.querySelector('#game');
+function error(message) {
+  status.hidden=false;
+  message.textContent=message;
+}
+window.playground_options=()=>{
+  const params=new URLSearchParams(location.search);
+  if (params.has('style')) return 'style='+params.get('style');
+  const keys=['lab','play','width','seed','pack','preset','height','scale','restored','warrior','paused','hud','bench','baseline','capture','clip','fx','animate','follow','native','reduced'];
+  return [...params].filter(([key])=>keys.includes(key)).map(([key,v])=>v ? key+'='+v : key).join('&');
+};
+window.playground_device=()=>JSON.stringify({
+  userAgent:navigator.userAgent,screen:[screen.width,screen.height],devicePixelRatio
+});
+window.playground_download=(name,data)=>{
+  const a=document.createElement('a');
+  a.download=name;
+  a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+};
+window.addEventListener('unhandledrejection', event=>error(String(event.reason)));
+window.addEventListener('error', event=>error(event.message));
+try {
+  if (!isSecureContext) throw new Error('WebGPU requires HTTPS or localhost.');
+  if (!navigator.gpu || !await navigator.gpu.requestAdapter()) {
+    throw new Error('WebGPU unavailable on this browser or device. No WebGL fallback is enabled.');
+  }
+  message.textContent='Loading the courtyard…';
+  const {default:init}=await import('./pkg/kourso.js');
+  if (document.documentElement.hasAttribute('data-compressed')) {
+    const response=await fetch('./pkg/kourso.bin');
+    if (!response.ok) throw new Error('Could not download Kourso. Please reload the page.');
+    const total=Number(response.headers.get('content-length'));
+    let loaded=0;
+    const progress=new TransformStream({
+      transform(chunk,controller) {
+        loaded+=chunk.byteLength;
+        message.textContent=total ? 'Loading Kourso… '+Math.min(100, Math.round(100*loaded/total))+'%' : 'Loading Kourso… '+(loaded/1048576).toFixed(1)+' MB';
+        controller.enqueue(chunk);
+      }
+    });
+    const wasm=response.body.pipeThrough(progress).pipeThrough(new DecompressionStream('gzip'));
+    await init({module_or_path:new Response(wasm,{headers:{'Content-Type':'application/wasm'}})});
+  } else {
+    await init();
+  }
+  status.hidden=true;
+  canvas.focus();
+} catch(e) { error(String(e)); }
+</script>
+</html>

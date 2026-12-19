@@ -88,6 +88,10 @@ function __wbg_get_imports() {
             const ret = arg0.appendChild(arg1);
             return ret;
         }, arguments); },
+        __wbg_arena_canvas_width_6e8e16cd1c9bb151: function() {
+            const ret = arena_canvas_width();
+            return ret;
+        },
         __wbg_arena_fx_a8ceb0238ce6d0d0: function(arg0, arg1, arg2) {
             arena_fx(arg0 >>> 0, arg1, arg2);
         },
