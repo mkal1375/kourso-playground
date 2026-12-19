@@ -6,12 +6,12 @@ export const styles = new Map([
 export const games = [
   { path: 'arena', title: 'Arena', styles: [1, 2, 3, 4],
     description: 'Hold the forge for 60 seconds in a fixed courtyard.' },
-  { path: '2-5d', title: 'Village', styles: [],
-    description: 'Fight for a minute as the camera follows you under the trees.' },
-  { path: '2d', title: 'Open square', styles: [],
-    description: 'Dodge waves on open ground and choose upgrades as you level up.' },
-  { path: 'hybrid', title: 'Hybrid', styles: [],
-    description: 'Take on the waves and build your skills in the winding village.' }
+  { path: '2-5d', title: 'Village', styles: [4],
+    description: 'Slip behind the pomegranate trees and defend the forge for 60 seconds.' },
+  { path: '2d', title: 'Open square', styles: [4],
+    description: 'Survive 90 seconds on open ground. Gather gems to upgrade your hammer and dash.' },
+  { path: 'hybrid', title: 'Hybrid', styles: [4],
+    description: 'Survive the same 90-second waves among the trees and archways of the village.' }
 ];
 
 // Keep the selection per tab and site, including when Back restores the gallery.

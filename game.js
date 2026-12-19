@@ -1,7 +1,7 @@
 export async function start(asset, status, error, compressed) {
   const {games, styles, remember} = await import(asset('catalog.js'));
   const path = new URL('.', location.href).pathname.split('/').at(-2);
-  const game = games.find(g => g.path === path);
+  let game = games.find(g => g.path === path);
   const url = new URL(location.href);
   const params = url.searchParams;
   const raw = params.get('style') ?? '4';
@@ -21,9 +21,17 @@ export async function start(asset, status, error, compressed) {
     document.title = game.title + ' · ' + styles.get(i) + ' | Kourso';
     remember(i);
   };
+  // Switch survivor maps without downloading the game again. Keep Back
+  // pointing to the gallery and refresh pointing to the current map.
+  window.arena_set_map = path => {
+    game = games.find(g => g.path === path);
+    url.pathname = new URL(path + '/', document.baseURI).pathname;
+    params.delete('experiment');
+    window.arena_set_style(Number(params.get('style')));
+  };
   window.arena_set_style(id);
   window.arena_gallery = () => location.assign(document.baseURI);
-  window.playground_options = () => 'experiment=' + path + '&style=' + id;
+  window.playground_options = () => 'experiment=' + game.path + '&style=' + params.get('style');
   const message = status.querySelector('p');
   if (!isSecureContext) return error('WebGPU requires HTTPS or localhost.');
   if (!await navigator.gpu?.requestAdapter()) return error('This browser or device needs WebGPU to play.');
